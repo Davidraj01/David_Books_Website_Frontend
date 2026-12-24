@@ -14,7 +14,9 @@ export default function BookCard({ book, index = 0 }) {
       <div className="meta">
         <Link to={`/books/${book.slug}`} className="title">{book.title}</Link>
         {book.subtitle && <p className="sub">{book.subtitle}</p>}
-        <a className="buy" href={book.amazonUrl} target="_blank" rel="noopener" onClick={() => trackBuy(book._id)}>Buy on Amazon →</a>
+        {book.amazonUrl
+          ? <a className="buy" href={book.amazonUrl} target="_blank" rel="noopener" onClick={() => trackBuy(book._id)}>Buy on Amazon →</a>
+          : <Link className="buy" to={`/books/${book.slug}`}>View book →</Link>}
       </div>
     </article>
   );

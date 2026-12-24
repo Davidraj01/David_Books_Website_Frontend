@@ -47,7 +47,7 @@ export default function BookForm() {
           </label>
           <label>ISBN (optional)<input value={b.isbn} onChange={(e) => set('isbn', e.target.value)} /></label>
         </div>
-        <label>Amazon link for this book *<input required type="url" placeholder="https://www.amazon.in/dp/XXXXXXXXXX" value={b.amazonUrl} onChange={(e) => set('amazonUrl', e.target.value)} /></label>
+        <label>Amazon link for this book (leave empty if it is not on Amazon)<input type="url" placeholder="https://www.amazon.in/dp/XXXXXXXXXX" value={b.amazonUrl} onChange={(e) => set('amazonUrl', e.target.value)} /></label>
         {/\/author\//.test(b.amazonUrl) && <p className="warn">This looks like an author page link. Use the link of this book's own page.</p>}
         <p className="hint">Paste the link of this book's own Amazon page (not the author page). Short amzn.in links work too.</p>
         <ImageField label="Front cover" value={b.cover} onChange={(v) => set('cover', v)} hint="JPG, PNG or WebP, up to 6 MB. Portrait 2:3 looks best." />

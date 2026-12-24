@@ -52,8 +52,11 @@ export default function BookPage() {
           <div className="buyrow">
             {store?.open && book.hasEbook && store.ebookMethods.length > 0 && <Link className="buy big solid" to={`/checkout/${book.slug}?type=ebook`}>Buy eBook · {money(store, book.ebookPrice)}</Link>}
             {store?.open && book.hasPaperback && store.paperbackMethods.length > 0 && <Link className="buy big solid" to={`/checkout/${book.slug}?type=paperback`}>Buy Paperback · {money(store, book.paperbackPrice)}</Link>}
-            <a className="buy big" href={book.amazonUrl} target="_blank" rel="noopener" onClick={() => trackBuy(book._id)}>Buy on Amazon →</a>
+            {book.amazonUrl && <a className="buy big" href={book.amazonUrl} target="_blank" rel="noopener" onClick={() => trackBuy(book._id)}>Buy on Amazon →</a>}
           </div>
+          {!book.amazonUrl && store && !(store.open && ((book.hasEbook && store.ebookMethods.length) || (book.hasPaperback && store.paperbackMethods.length))) && (
+            <p className="muted">To order this book, please contact us{store.supportPhone ? <> on <a href={`https://wa.me/${store.supportPhone.replace(/\D/g, '')}`} target="_blank" rel="noopener">{store.supportPhone}</a></> : ''}.</p>
+          )}
           {store?.open && book.hasEbook && <p className="hint">The e-book opens in your browser after payment. It is read-only and cannot be downloaded. Paperbacks are sent by courier.</p>}
           <Share book={book} />
         </div>
