@@ -4,7 +4,8 @@ import { API_BASE, api, deviceId } from '../api.js';
 
 const PREF_KEY = 'dip_reader';
 const DEFAULTS = { theme: 'light', zoom: 100, bright: 100 };
-const loadPrefs = () => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREF_KEY) || '{}') }; } catch { return DEFAULTS; } };
+// the page size always starts at 100% (the whole page fits the screen); theme and brightness are remembered
+const loadPrefs = () => { try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREF_KEY) || '{}'), zoom: 100 }; } catch { return DEFAULTS; } };
 const THEMES = [['light', 'Light', '☀'], ['sepia', 'Sepia', '📜'], ['dark', 'Dark', '🌙']];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - ((-2 * p + 2) ** 3) / 2);
@@ -220,7 +221,7 @@ export default function Read() {
         <strong className="rd-title">{info.title}</strong>
         <span className="rd-ctl">
           <span className="rd-count">{label} / {N}</span>
-          <button className={`rd-aa ${panel ? 'on' : ''}`} onClick={() => setPanel((p) => !p)} aria-label="Reading settings" aria-expanded={panel}>Aa</button>
+          <button className={`rd-aa ${panel ? 'on' : ''}`} onClick={() => setPanel((p) => !p)} aria-label="Reading settings" aria-expanded={panel}>⚙ Settings</button>
         </span>
       </header>
 

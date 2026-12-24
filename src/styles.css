@@ -274,3 +274,6 @@ body{background:radial-gradient(1100px 520px at 85% -8%,rgba(220,183,94,.07),tra
 .reader.bk .rd-foot{flex:none;padding:4px 12px calc(6px + env(safe-area-inset-bottom));font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reader.bk.away .bk-stage,.reader.bk.away .bk-foot{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.bk-leaf{transition:none}}
+
+.rd-aa{font:600 .9rem var(--body)!important;white-space:nowrap}
+@media(max-width:420px){.rd-aa{padding:6px 9px}.rd-count{font-size:.85rem}}
