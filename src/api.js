@@ -1,4 +1,4 @@
-// Backend base URL. Empty in dev (Vite proxies /api and /uploads to localhost:5000).
+// Backend base URL. Empty in dev (Vite proxies /api and /uploads to localhost:5070).
 export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 export const asset = (u) => (u && u.startsWith('/') ? API_BASE + u : u);
 
