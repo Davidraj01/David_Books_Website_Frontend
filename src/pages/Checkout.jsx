@@ -117,6 +117,7 @@ export default function Checkout() {
               </label>
             ))}
           </fieldset>
+          <p className="hint">By placing this order you agree to our <Link to="/page/terms-and-conditions" target="_blank">Terms</Link>, <Link to="/page/refund-and-cancellation" target="_blank">Refund policy</Link> and <Link to="/page/privacy-policy" target="_blank">Privacy policy</Link>.</p>
           <button className="btn big" disabled={busy || !cfg.open || !methods.length}>{busy ? 'Please wait…' : method?.type === 'razorpay' ? `Pay ${money(cfg, total)}` : `Place order · ${money(cfg, total)}`}</button>
         </form>
         <aside className="card summary">

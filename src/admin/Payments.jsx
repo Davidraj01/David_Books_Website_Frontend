@@ -82,6 +82,36 @@ function StoreSettings() {
   );
 }
 
+function ImageStorage() {
+  const [st, setSt] = useState(null);
+  const [s, setS] = useState(null);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => { api.get('/api/admin/storage').then(setSt).catch(() => {}); api.get('/api/admin/settings').then((x) => setS({ cloudName: x.cloudName || '', cloudApiKey: x.cloudApiKey || '', cloudApiSecret: '', hasSecret: x.hasCloudSecret })).catch(() => {}); }, []);
+  useEffect(() => { load(); }, [load]);
+  if (!s) return null;
+  const set = (k, v) => setS({ ...s, [k]: v });
+  const run = async (fn) => { setBusy(true); setErr(''); setMsg(''); try { await fn(); } catch (x) { setErr(x.message); } finally { setBusy(false); } };
+  const save = (e) => { e.preventDefault(); run(async () => { await api.put('/api/admin/settings', { cloudName: s.cloudName, cloudApiKey: s.cloudApiKey, cloudApiSecret: s.cloudApiSecret }); const r = await api.post('/api/admin/storage/test', {}); setMsg(r.ok ? r.message : ''); if (!r.ok) setErr(r.message); load(); }); };
+  const migrate = () => run(async () => { const r = await api.post('/api/admin/storage/migrate', {}); setMsg(`Moved ${r.moved} image(s) to Cloudinary${r.missing ? `. ${r.missing} file(s) were already gone from the server and need to be uploaded again` : ''}${r.failed ? `. ${r.failed} failed` : ''}.`); });
+  return (
+    <form onSubmit={save} className="form card">
+      <h2>Image storage (Cloudinary)</h2>
+      <p className="hint">Photos, covers and QR codes you upload are kept on Cloudinary so they never disappear when the server restarts. Create a free account at cloudinary.com, then copy the three values from its dashboard.</p>
+      <p>{st?.configured ? <span className="ok">● Active ({st.cloud}{st.source === 'env' ? ', set on the server' : ''})</span> : <span className="warn">● Not set up. Images are saved on the server and may be lost on restart.</span>}</p>
+      {err && <p className="err">{err}</p>}{msg && <p className="ok">{msg}</p>}
+      <div className="two">
+        <label>Cloud name<input value={s.cloudName} onChange={(e) => set('cloudName', e.target.value)} autoComplete="off" /></label>
+        <label>API key<input value={s.cloudApiKey} onChange={(e) => set('cloudApiKey', e.target.value)} autoComplete="off" /></label>
+      </div>
+      <label>API secret<input type="password" value={s.cloudApiSecret} onChange={(e) => set('cloudApiSecret', e.target.value)} placeholder={s.hasSecret ? 'Saved. Leave blank to keep it.' : ''} autoComplete="new-password" /></label>
+      <div className="bar"><button className="btn" disabled={busy}>{busy ? 'Working…' : 'Save & test connection'}</button>
+        {st?.configured && <button type="button" className="btn ghost" disabled={busy} onClick={migrate}>Move existing images to Cloudinary</button>}</div>
+    </form>
+  );
+}
+
 export default function Payments() {
   const [list, setList] = useState(null);
   const [edit, setEdit] = useState(null);
@@ -110,6 +140,7 @@ export default function Payments() {
           </article>
         )))}
       <StoreSettings />
+      <ImageStorage />
     </>
   );
 }

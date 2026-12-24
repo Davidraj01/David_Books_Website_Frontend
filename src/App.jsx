@@ -9,6 +9,8 @@ import Checkout from './pages/Checkout.jsx';
 import Order from './pages/Order.jsx';
 import MyOrders from './pages/MyOrders.jsx';
 import Read from './pages/Read.jsx';
+import PolicyPage from './pages/PolicyPage.jsx';
+import Pages from './admin/Pages.jsx';
 import Orders from './admin/Orders.jsx';
 import Payments from './admin/Payments.jsx';
 import AdminLayout from './admin/AdminLayout.jsx';
@@ -30,6 +32,7 @@ export default function App() {
         <Route path="/checkout/:slug" element={<Checkout />} />
         <Route path="/order/:id" element={<Order />} />
         <Route path="/my-orders" element={<MyOrders />} />
+        <Route path="/page/:slug" element={<PolicyPage />} />
       </Route>
       <Route path="/read/:token" element={<Read />} />
       <Route path="/admin/login" element={<Login />} />
@@ -40,6 +43,7 @@ export default function App() {
         <Route path="books/:id" element={<BookForm />} />
         <Route path="orders" element={<Orders />} />
         <Route path="payments" element={<Payments />} />
+        <Route path="pages" element={<Pages />} />
         <Route path="author" element={<AuthorForm />} />
         <Route path="seo" element={<SeoSettings />} />
         <Route path="messages" element={<Messages />} />

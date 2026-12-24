@@ -21,6 +21,7 @@ export default function AdminLayout() {
         <NavLink to="/admin/orders">Orders{badge > 0 && <b className="dot">{badge}</b>}</NavLink>
         <NavLink to="/admin/books">Books</NavLink>
         <NavLink to="/admin/payments">Payments &amp; Store</NavLink>
+        <NavLink to="/admin/pages">Pages (Terms…)</NavLink>
         <NavLink to="/admin/author">About Author</NavLink>
         <NavLink to="/admin/messages">Messages</NavLink>
         <NavLink to="/admin/seo">SEO &amp; Site</NavLink>

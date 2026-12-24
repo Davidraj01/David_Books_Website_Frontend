@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, asset, money, trackBuy, useTitle } from '../api.js';
 import NotFound from './NotFound.jsx';
+import Book3D from '../components/Book3D.jsx';
 
 function Share({ book }) {
   const [copied, setCopied] = useState(false);
@@ -42,7 +43,7 @@ export default function BookPage() {
     <div className="wrap bookpage" lang={book.language}>
       <Link to="/" className="back">← All books</Link>
       <div className="bp-grid">
-        <div className="bp-cover">{book.cover && <img src={asset(book.cover)} alt={`Front cover of ${book.title}`} />}</div>
+        <div className="bp-cover"><Book3D src={book.cover} alt={`Front cover of ${book.title}`} title={book.title} depth={26} loading="eager" /></div>
         <div>
           <h1>{book.title}</h1>
           {book.subtitle && <p className="lede">{book.subtitle}</p>}

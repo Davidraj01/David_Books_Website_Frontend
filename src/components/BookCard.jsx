@@ -1,12 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { asset, trackBuy } from '../api.js';
+import { trackBuy } from '../api.js';
+import Book3D from './Book3D.jsx';
+import useReveal from './useReveal.js';
 
-export default function BookCard({ book }) {
+export default function BookCard({ book, index = 0 }) {
+  const ref = useReveal();
   return (
-    <article className="book" lang={book.language}>
-      <Link to={`/books/${book.slug}`} className="cover" aria-label={book.title}>
-        {book.cover ? <img src={asset(book.cover)} alt={`Front cover of ${book.title}`} loading="lazy" /> : <span className="nocover">{book.title}</span>}
+    <article ref={ref} className="book reveal" lang={book.language} style={{ '--i': index % 6 }}>
+      <Link to={`/books/${book.slug}`} className="cover3d" aria-label={book.title}>
+        <Book3D src={book.cover} alt={`Front cover of ${book.title}`} title={book.title} depth={12} />
       </Link>
       <div className="meta">
         <Link to={`/books/${book.slug}`} className="title">{book.title}</Link>
