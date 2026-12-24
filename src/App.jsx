@@ -5,6 +5,12 @@ import Home from './pages/Home.jsx';
 import BookPage from './pages/BookPage.jsx';
 import About from './pages/About.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Checkout from './pages/Checkout.jsx';
+import Order from './pages/Order.jsx';
+import MyOrders from './pages/MyOrders.jsx';
+import Read from './pages/Read.jsx';
+import Orders from './admin/Orders.jsx';
+import Payments from './admin/Payments.jsx';
 import AdminLayout from './admin/AdminLayout.jsx';
 import Login from './admin/Login.jsx';
 import Books from './admin/Books.jsx';
@@ -21,13 +27,19 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/books/:slug" element={<BookPage />} />
+        <Route path="/checkout/:slug" element={<Checkout />} />
+        <Route path="/order/:id" element={<Order />} />
+        <Route path="/my-orders" element={<MyOrders />} />
       </Route>
+      <Route path="/read/:token" element={<Read />} />
       <Route path="/admin/login" element={<Login />} />
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<Navigate to="books" replace />} />
         <Route path="books" element={<Books />} />
         <Route path="books/new" element={<BookForm />} />
         <Route path="books/:id" element={<BookForm />} />
+        <Route path="orders" element={<Orders />} />
+        <Route path="payments" element={<Payments />} />
         <Route path="author" element={<AuthorForm />} />
         <Route path="seo" element={<SeoSettings />} />
         <Route path="messages" element={<Messages />} />

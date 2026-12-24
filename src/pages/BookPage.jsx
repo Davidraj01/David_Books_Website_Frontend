@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, asset, trackBuy, useTitle } from '../api.js';
+import { api, asset, money, trackBuy, useTitle } from '../api.js';
 import NotFound from './NotFound.jsx';
 
 function Share({ book }) {
@@ -25,6 +25,8 @@ export default function BookPage() {
   const nav = useNavigate();
   const [book, setBook] = useState(undefined);
   const [others, setOthers] = useState([]);
+  const [store, setStore] = useState(null);
+  useEffect(() => { api.get('/api/store/config').then(setStore).catch(() => {}); }, []);
   useEffect(() => {
     setBook(undefined);
     api.get(`/api/books/${slug}`).then((b) => (b.redirectTo ? nav(`/books/${b.redirectTo}`, { replace: true }) : setBook(b))).catch(() => setBook(null));
@@ -46,7 +48,12 @@ export default function BookPage() {
           {book.subtitle && <p className="lede">{book.subtitle}</p>}
           {book.description && book.description.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}
           {book.isbn && <p className="muted">ISBN: {book.isbn}</p>}
-          <a className="buy big" href={book.amazonUrl} target="_blank" rel="noopener" onClick={() => trackBuy(book._id)}>Buy on Amazon →</a>
+          <div className="buyrow">
+            {store?.open && book.hasEbook && store.ebookMethods.length > 0 && <Link className="buy big solid" to={`/checkout/${book.slug}?type=ebook`}>Buy eBook · {money(store, book.ebookPrice)}</Link>}
+            {store?.open && book.hasPaperback && store.paperbackMethods.length > 0 && <Link className="buy big solid" to={`/checkout/${book.slug}?type=paperback`}>Buy Paperback · {money(store, book.paperbackPrice)}</Link>}
+            <a className="buy big" href={book.amazonUrl} target="_blank" rel="noopener" onClick={() => trackBuy(book._id)}>Buy on Amazon →</a>
+          </div>
+          {store?.open && book.hasEbook && <p className="hint">The e-book opens in your browser after payment. It is read-only and cannot be downloaded. Paperbacks are sent by courier.</p>}
           <Share book={book} />
         </div>
       </div>

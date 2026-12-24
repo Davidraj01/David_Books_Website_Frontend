@@ -1,0 +1,115 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { API_BASE, api } from '../api.js';
+import { ImageField, useSaved } from './fields.jsx';
+
+const KINDS = {
+  razorpay: { label: 'Online payment (Razorpay)', help: 'Cards, UPI, netbanking and wallets. Payment is confirmed automatically.' },
+  manual: { label: 'UPI / Bank transfer (manual)', help: 'The buyer pays you directly and sends the transaction number. You approve it in Orders.' },
+  cod: { label: 'Cash on delivery', help: 'Paperback only. The courier collects the money.' },
+};
+const BLANK = { type: 'manual', name: '', enabled: true, forEbook: true, forPaperback: true, instructions: '', qrImage: '', keyId: '', keySecret: '', webhookSecret: '' };
+
+function Editor({ m, onDone, onCancel }) {
+  const [x, setX] = useState({ ...BLANK, ...m, keySecret: '', webhookSecret: '' });
+  const [err, setErr] = useState('');
+  const set = (k, v) => setX({ ...x, [k]: v });
+  const save = async (e) => {
+    e.preventDefault(); setErr('');
+    try { if (m._id) await api.put(`/api/admin/payment-methods/${m._id}`, x); else await api.post('/api/admin/payment-methods', x); onDone(); } catch (z) { setErr(z.message); }
+  };
+  const hook = `${API_BASE || window.location.origin}/api/webhooks/razorpay`;
+  return (
+    <form className="form card" onSubmit={save}>
+      {err && <p className="err">{err}</p>}
+      {!m._id && (
+        <label>Type
+          <select value={x.type} onChange={(e) => setX({ ...x, type: e.target.value, forEbook: e.target.value !== 'cod', name: x.name || '' })}>
+            {Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+          </select>
+        </label>
+      )}
+      <p className="hint">{KINDS[x.type].help}</p>
+      <label>Name shown to buyers *<input required value={x.name} onChange={(e) => set('name', e.target.value)} placeholder={x.type === 'manual' ? 'UPI / GPay / PhonePe' : x.type === 'cod' ? 'Cash on delivery' : 'Cards, UPI & Netbanking'} /></label>
+      {x.type === 'razorpay' && (
+        <>
+          <label>Razorpay Key ID<input value={x.keyId} onChange={(e) => set('keyId', e.target.value)} placeholder="rzp_live_…" autoComplete="off" /></label>
+          <label>Razorpay Key Secret<input type="password" value={x.keySecret} onChange={(e) => set('keySecret', e.target.value)} placeholder={m.hasSecret ? 'Saved. Leave blank to keep it.' : ''} autoComplete="new-password" /></label>
+          <label>Webhook secret (recommended)<input type="password" value={x.webhookSecret} onChange={(e) => set('webhookSecret', e.target.value)} placeholder={m.hasWebhookSecret ? 'Saved. Leave blank to keep it.' : ''} autoComplete="new-password" /></label>
+          <p className="hint">Get the keys from the Razorpay dashboard → Settings → API Keys. For the webhook, add <code>{hook}</code> under Settings → Webhooks with the event <b>payment.captured</b>, and paste the secret you choose there. It confirms payments even if a buyer closes the page.</p>
+        </>
+      )}
+      {x.type !== 'razorpay' && <label>{x.type === 'manual' ? 'Payment instructions (UPI ID, bank account, IFSC…)' : 'Note for the buyer'}<textarea rows={4} value={x.instructions} onChange={(e) => set('instructions', e.target.value)} /></label>}
+      {x.type === 'manual' && <ImageField label="UPI QR code (optional)" value={x.qrImage} onChange={(v) => set('qrImage', v)} hint="Upload a screenshot of your payment QR." />}
+      <div className="two">
+        {x.type !== 'cod' && <label className="check"><input type="checkbox" checked={x.forEbook} onChange={(e) => set('forEbook', e.target.checked)} /> Use for e-books</label>}
+        <label className="check"><input type="checkbox" checked={x.forPaperback} onChange={(e) => set('forPaperback', e.target.checked)} /> Use for paperbacks</label>
+      </div>
+      <label className="check"><input type="checkbox" checked={x.enabled} onChange={(e) => set('enabled', e.target.checked)} /> Switched on</label>
+      <div className="bar"><button className="btn">Save method</button><button type="button" className="btn ghost" onClick={onCancel}>Cancel</button></div>
+    </form>
+  );
+}
+
+function StoreSettings() {
+  const [s, setS] = useState(null);
+  const [err, setErr] = useState('');
+  const [msg, flash] = useSaved();
+  useEffect(() => { api.get('/api/admin/settings').then(setS).catch((e) => setErr(e.message)); }, []);
+  if (!s) return err ? <p className="err">{err}</p> : null;
+  const set = (k, v) => setS({ ...s, [k]: v });
+  const save = async (e) => { e.preventDefault(); setErr(''); try { await api.put('/api/admin/settings', s); flash('Saved.'); } catch (x) { setErr(x.message); } };
+  return (
+    <form onSubmit={save} className="form card">
+      <h2>Store settings</h2>
+      {err && <p className="err">{err}</p>}
+      <label className="check"><input type="checkbox" checked={s.storeOpen} onChange={(e) => set('storeOpen', e.target.checked)} /> Store is open (untick to pause all orders)</label>
+      <div className="two">
+        <label>Currency code<input value={s.currency} onChange={(e) => set('currency', e.target.value.toUpperCase())} /></label>
+        <label>Currency symbol<input value={s.currencySymbol} onChange={(e) => set('currencySymbol', e.target.value)} /></label>
+      </div>
+      <div className="two">
+        <label>Courier charge per paperback order<input type="number" min="0" value={s.shippingFee} onChange={(e) => set('shippingFee', e.target.value)} /></label>
+        <label>Free courier above (0 = never)<input type="number" min="0" value={s.freeShippingAbove} onChange={(e) => set('freeShippingAbove', e.target.value)} /></label>
+      </div>
+      <div className="two">
+        <label>Support phone / WhatsApp (shown to buyers)<input value={s.supportPhone} onChange={(e) => set('supportPhone', e.target.value)} /></label>
+        <label>Support email<input type="email" value={s.supportEmail} onChange={(e) => set('supportEmail', e.target.value)} /></label>
+      </div>
+      <label>Devices allowed per e-book purchase<input type="number" min="1" max="10" value={s.maxReaderDevices} onChange={(e) => set('maxReaderDevices', e.target.value)} style={{ maxWidth: 120 }} /></label>
+      <p className="hint">Stops a bought e-book from being passed around. Each buyer's phone and laptop count as devices.</p>
+      <div className="bar"><button className="btn">Save</button>{msg && <span className="ok">{msg}</span>}</div>
+    </form>
+  );
+}
+
+export default function Payments() {
+  const [list, setList] = useState(null);
+  const [edit, setEdit] = useState(null);
+  const [err, setErr] = useState('');
+  const load = useCallback(() => api.get('/api/admin/payment-methods').then(setList).catch((e) => setErr(e.message)), []);
+  useEffect(() => { load(); }, [load]);
+  const toggle = async (m) => { await api.put(`/api/admin/payment-methods/${m._id}`, { enabled: !m.enabled }); load(); };
+  const remove = async (m) => { if (window.confirm(`Delete “${m.name}”?`)) { await api.del(`/api/admin/payment-methods/${m._id}`); load(); } };
+  if (err) return <p className="err">{err}</p>;
+  if (!list) return <p>Loading…</p>;
+  return (
+    <>
+      <div className="a-head"><h1>Payments &amp; Store</h1><button className="btn" onClick={() => setEdit({})}>+ Add payment method</button></div>
+      <p className="hint">Buyers see only the methods that are switched on. Add as many as you like. Nothing here needs any code.</p>
+      {edit && !edit._id && <Editor m={edit} onDone={() => { setEdit(null); load(); }} onCancel={() => setEdit(null)} />}
+      {list.length === 0 && !edit && <p className="muted">No payment methods yet. Add one so buyers can pay.</p>}
+      {list.map((m) => (edit?._id === m._id
+        ? <Editor key={m._id} m={m} onDone={() => { setEdit(null); load(); }} onCancel={() => setEdit(null)} />
+        : (
+          <article key={m._id} className="msg">
+            <header><strong>{m.name}</strong><span>{KINDS[m.type].label}</span></header>
+            <p className="muted">{[m.forEbook && 'E-books', m.forPaperback && 'Paperbacks'].filter(Boolean).join(' · ')}{m.type === 'razorpay' && (m.keyId && m.hasSecret ? ' · keys saved' : ' · keys missing')}</p>
+            <button className={`pill ${m.enabled ? 'on' : ''}`} onClick={() => toggle(m)}>{m.enabled ? 'On' : 'Off'}</button>{' '}
+            <button className="pill" onClick={() => setEdit(m)}>Edit</button>{' '}
+            <button className="pill danger" onClick={() => remove(m)}>Delete</button>
+          </article>
+        )))}
+      <StoreSettings />
+    </>
+  );
+}

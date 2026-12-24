@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { ImageField, SeoFields } from './fields.jsx';
 
-const EMPTY = { title: '', subtitle: '', slug: '', language: 'en', description: '', cover: '', amazonUrl: '', isbn: '', published: true, seo: {} };
+const EMPTY = { title: '', subtitle: '', slug: '', language: 'en', description: '', cover: '', amazonUrl: '', isbn: '', published: true, ebookPrice: 0, paperbackPrice: 0, ebookFileName: '', ebookPages: 0, seo: {} };
 
 export default function BookForm() {
   const { id } = useParams();
@@ -15,6 +15,13 @@ export default function BookForm() {
   if (!b) return err ? <p className="err">{err}</p> : <p>Loading…</p>;
   const set = (k, v) => setB({ ...b, [k]: v });
 
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const uploadPdf = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    setPdfBusy(true); setErr('');
+    try { const fd = new FormData(); fd.append('file', file); const r = await api.postForm(`/api/admin/books/${id}/ebook`, fd); setB({ ...b, ...r }); } catch (x) { setErr(x.message); } finally { setPdfBusy(false); e.target.value = ''; }
+  };
+  const removePdf = async () => { if (window.confirm('Remove the e-book file?')) { await api.del(`/api/admin/books/${id}/ebook`); setB({ ...b, ebookFileName: '', ebookPages: 0 }); } };
   const save = async (e) => {
     e.preventDefault(); setErr(''); setBusy(true);
     try {
@@ -46,6 +53,25 @@ export default function BookForm() {
         <ImageField label="Front cover" value={b.cover} onChange={(v) => set('cover', v)} hint="JPG, PNG or WebP, up to 6 MB. Portrait 2:3 looks best." />
         <label>About this book (shown on the book page; blank line = new paragraph)<textarea rows={8} value={b.description} onChange={(e) => set('description', e.target.value)} /></label>
         <label className="check"><input type="checkbox" checked={b.published} onChange={(e) => set('published', e.target.checked)} /> Show on the website</label>
+      </fieldset>
+      <fieldset className="card">
+        <legend>Sell on this website</legend>
+        <p className="hint">Leave a price at 0 to hide that button. “Buy on Amazon” always stays.</p>
+        <div className="two">
+          <label>E-book price<input type="number" min="0" step="1" value={b.ebookPrice} onChange={(e) => set('ebookPrice', e.target.value)} /></label>
+          <label>Paperback price<input type="number" min="0" step="1" value={b.paperbackPrice} onChange={(e) => set('paperbackPrice', e.target.value)} /></label>
+        </div>
+        <div className="field">
+          <span className="lbl">E-book file (PDF, up to 60 MB)</span>
+          {!id ? <p className="hint">Save the book first, then come back and upload the PDF.</p> : (
+            <>
+              {b.ebookFileName ? <p><strong>{b.ebookFileName}</strong> · {b.ebookPages} pages</p> : <p className="muted">No file uploaded yet. Buyers cannot purchase the e-book until you add one.</p>}
+              <label className="btn ghost">{pdfBusy ? 'Uploading…' : b.ebookFileName ? 'Replace PDF' : 'Upload PDF'}<input type="file" accept="application/pdf" hidden onChange={uploadPdf} /></label>
+              {b.ebookFileName && <button type="button" className="linkbtn" onClick={removePdf}>Remove</button>}
+              <p className="hint">Export the PDF with fonts embedded (the default in Word, Canva and InDesign). Readers only ever see page images, never this file.</p>
+            </>
+          )}
+        </div>
       </fieldset>
       <fieldset className="card">
         <legend>Web address</legend>

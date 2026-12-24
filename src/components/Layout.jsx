@@ -8,10 +8,11 @@ export default function Layout() {
   return (
     <div className="site">
       <header className="topbar wrap">
-        <Link to="/" className="brand">{s?.siteName || 'Books'}</Link>
+        <Link to="/" className="brand">{s?.siteName || 'Davidraj International Publications'}</Link>
         <nav>
           <NavLink to="/" end>Books</NavLink>
           <NavLink to="/about">About the Author</NavLink>
+          <NavLink to="/my-orders">My orders</NavLink>
         </nav>
       </header>
       <main><Outlet context={{ settings: s }} /></main>
