@@ -6,14 +6,20 @@ const TOKEN_KEY = 'author_admin_token';
 export const getToken = () => { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } };
 export const setToken = (t) => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch { /* private mode */ } };
 
+// buyer sign-in (email + code); kept apart from the admin token
+const CUST_KEY = 'dip_customer';
+export const getCustomer = () => { try { return JSON.parse(localStorage.getItem(CUST_KEY) || 'null'); } catch { return null; } };
+export const setCustomer = (c) => { try { c ? localStorage.setItem(CUST_KEY, JSON.stringify(c)) : localStorage.removeItem(CUST_KEY); window.dispatchEvent(new Event('dip-auth')); } catch { /* private mode */ } };
+
 async function request(method, url, body, isForm) {
   const headers = {};
-  const t = getToken();
+  const t = url.startsWith('/api/account/orders') ? getCustomer()?.token : getToken();
   if (t) headers.Authorization = `Bearer ${t}`;
   if (body && !isForm) headers['Content-Type'] = 'application/json';
   const res = await fetch(API_BASE + url, { method, headers, body: body ? (isForm ? body : JSON.stringify(body)) : undefined });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 401 && url.startsWith('/api/account/orders')) setCustomer(null);
     if (res.status === 401 && url.startsWith('/api/admin')) { setToken(null); window.location.href = '/admin/login'; }
     throw new Error(data.message || `Request failed (${res.status})`);
   }

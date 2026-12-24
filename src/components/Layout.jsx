@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { api } from '../api.js';
+import { api, getCustomer } from '../api.js';
 
 const FLAKES = Array.from({ length: 28 }, (_, i) => ({ x: `${(i * 37) % 100}%`, s: `${4 + (i * 7) % 7}px`, t: `${9 + (i * 5) % 9}s`, d: `-${(i * 3) % 12}s`, dx: `${((i % 5) - 2) * 30}px` }));
 
@@ -8,6 +8,8 @@ export default function Layout() {
   const [s, setS] = useState(null);
   const [pages, setPages] = useState([]);
   const { pathname } = useLocation();
+  const [me, setMe] = useState(getCustomer());
+  useEffect(() => { const f = () => setMe(getCustomer()); window.addEventListener('dip-auth', f); return () => window.removeEventListener('dip-auth', f); }, []);
   useEffect(() => { api.get('/api/settings').then(setS).catch(() => {}); api.get('/api/pages').then(setPages).catch(() => {}); }, []);
   return (
     <div className="site">
@@ -18,7 +20,7 @@ export default function Layout() {
         <nav>
           <NavLink to="/" end>Books</NavLink>
           <NavLink to="/about">About the Author</NavLink>
-          <NavLink to="/my-orders">My orders</NavLink>
+          <NavLink to="/my-orders">{me ? 'My library' : 'Login'}</NavLink>
         </nav>
       </header><div className="fest-lights" aria-hidden="true" /></div>
       <main key={pathname} className="page-in"><Outlet context={{ settings: s }} /></main>

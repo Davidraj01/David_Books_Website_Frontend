@@ -82,6 +82,42 @@ function StoreSettings() {
   );
 }
 
+function EmailSetup() {
+  const [s, setS] = useState(null);
+  const [to, setTo] = useState('');
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => api.get('/api/admin/settings').then((x) => setS({ smtpHost: x.smtpHost || '', smtpPort: x.smtpPort || 587, smtpSecure: !!x.smtpSecure, smtpUser: x.smtpUser || '', smtpFrom: x.smtpFrom || '', smtpPass: '', has: x.hasSmtpPass })).catch(() => {}), []);
+  useEffect(() => { load(); }, [load]);
+  if (!s) return null;
+  const set = (k, v) => setS({ ...s, [k]: v });
+  const run = async (fn) => { setBusy(true); setErr(''); setMsg(''); try { await fn(); } catch (x) { setErr(x.message); } finally { setBusy(false); } };
+  const save = (e) => { e.preventDefault(); run(async () => { await api.put('/api/admin/settings', { smtpHost: s.smtpHost, smtpPort: s.smtpPort, smtpSecure: s.smtpSecure, smtpUser: s.smtpUser, smtpFrom: s.smtpFrom, smtpPass: s.smtpPass }); setMsg('Saved'); load(); }); };
+  const test = () => run(async () => { const r = await api.post('/api/admin/mail/test', { to }); if (r.ok) setMsg(r.message); else setErr(r.message); });
+  return (
+    <form onSubmit={save} className="form card">
+      <h2>Email (login codes and order emails)</h2>
+      <p className="hint">Buyers log in with a code sent by email, and get an email for each order and payment. For Gmail: turn on 2-step verification, create an <b>App password</b> in your Google account, then use host smtp.gmail.com, port 587, your Gmail address as the user, and the 16-letter app password.</p>
+      <p>{s.smtpHost && s.smtpUser && s.has ? <span className="ok">● Set up</span> : <span className="warn">● Not set up. Buyers cannot log in until this is filled in.</span>}</p>
+      {err && <p className="err">{err}</p>}{msg && <p className="ok">{msg}</p>}
+      <div className="two">
+        <label>SMTP host<input value={s.smtpHost} onChange={(e) => set('smtpHost', e.target.value)} placeholder="smtp.gmail.com" autoComplete="off" /></label>
+        <label>Port<input type="number" value={s.smtpPort} onChange={(e) => set('smtpPort', e.target.value)} /></label>
+      </div>
+      <div className="two">
+        <label>User name (your email)<input value={s.smtpUser} onChange={(e) => set('smtpUser', e.target.value)} autoComplete="off" /></label>
+        <label>Password / app password<input type="password" value={s.smtpPass} onChange={(e) => set('smtpPass', e.target.value)} placeholder={s.has ? 'Saved. Leave blank to keep it.' : ''} autoComplete="new-password" /></label>
+      </div>
+      <label>Send from (optional)<input value={s.smtpFrom} onChange={(e) => set('smtpFrom', e.target.value)} placeholder='"Davidraj Publications" <you@gmail.com>' /></label>
+      <label className="check"><input type="checkbox" checked={s.smtpSecure} onChange={(e) => set('smtpSecure', e.target.checked)} /> Use SSL (tick for port 465, leave off for 587)</label>
+      <div className="bar"><button className="btn" disabled={busy}>{busy ? 'Working…' : 'Save'}</button>
+        <input style={{ maxWidth: 260, margin: 0 }} type="email" placeholder="Send a test email to…" value={to} onChange={(e) => setTo(e.target.value)} />
+        <button type="button" className="btn ghost" disabled={busy || !to} onClick={test}>Send test</button></div>
+    </form>
+  );
+}
+
 function ImageStorage() {
   const [st, setSt] = useState(null);
   const [s, setS] = useState(null);
@@ -140,6 +176,7 @@ export default function Payments() {
           </article>
         )))}
       <StoreSettings />
+      <EmailSetup />
       <ImageStorage />
     </>
   );

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { api, asset, money, rememberOrder, useTitle } from '../api.js';
+import { api, asset, money, getCustomer, rememberOrder, useTitle } from '../api.js';
 import NotFound from './NotFound.jsx';
 
 const STATES = ['Andhra Pradesh', 'Karnataka', 'Kerala', 'Tamil Nadu', 'Telangana', 'Maharashtra', 'Delhi', 'Gujarat', 'West Bengal', 'Uttar Pradesh', 'Rajasthan', 'Madhya Pradesh', 'Other'];
@@ -22,7 +22,7 @@ export default function Checkout() {
   const type = sp.get('type') === 'paperback' ? 'paperback' : 'ebook';
   const [book, setBook] = useState(undefined);
   const [cfg, setCfg] = useState(null);
-  const [f, setF] = useState({ name: '', email: '', phone: '', line1: '', line2: '', landmark: '', city: '', state: 'Tamil Nadu', pincode: '', country: 'India', quantity: 1, methodId: '' });
+  const [f, setF] = useState({ name: '', email: getCustomer()?.email || '', phone: '', line1: '', line2: '', landmark: '', city: '', state: 'Tamil Nadu', pincode: '', country: 'India', quantity: 1, methodId: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   useTitle(book ? `Buy ${type === 'ebook' ? 'e-book' : 'paperback'}: ${book.title}` : undefined);
