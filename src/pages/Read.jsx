@@ -45,14 +45,22 @@ export default function Read() {
   const [err, setErr] = useState('');
   const [width, setWidth] = useState(820);
   const [cur, setCur] = useState(1);
+  const [away, setAway] = useState(false); // book is hidden while the window / tab is not in front
   useEffect(() => {
     api.post('/api/read/session', { token, device: deviceId() }).then(setInfo).catch((e) => setErr(e.message));
     document.title = 'Reading';
     const block = (e) => e.preventDefault();
     const keys = (e) => { if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'c', 'u', 'a'].includes(e.key.toLowerCase())) e.preventDefault(); };
+    const leave = () => setAway(true);
+    const hidden = () => { if (document.hidden) setAway(true); };
     document.addEventListener('contextmenu', block);
     document.addEventListener('keydown', keys);
-    return () => { document.removeEventListener('contextmenu', block); document.removeEventListener('keydown', keys); };
+    window.addEventListener('blur', leave);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      document.removeEventListener('contextmenu', block); document.removeEventListener('keydown', keys);
+      window.removeEventListener('blur', leave); document.removeEventListener('visibilitychange', hidden);
+    };
   }, [token]);
   // which page is on screen (for the counter)
   useEffect(() => {
@@ -70,7 +78,8 @@ export default function Read() {
   if (err) return <div className="wrap"><h1>Cannot open this e-book</h1><p className="err">{err}</p><p><Link to="/my-orders">My orders</Link> · <Link to="/">Home</Link></p></div>;
   if (!info) return <div className="wrap"><p className="muted">Opening your book…</p></div>;
   return (
-    <div className="reader" onDragStart={(e) => e.preventDefault()}>
+    <div className={`reader ${away ? 'away' : ''}`} onDragStart={(e) => e.preventDefault()}>
+      {away && <button className="rd-away" onClick={() => setAway(false)}><strong>Reading paused</strong><span>The book is hidden while you are in another window. Tap here to continue.</span></button>}
       <header className="rd-bar">
         <Link to={`/order/${info.orderId}?key=${info.key}`} className="back">← Order</Link>
         <strong className="rd-title">{info.title}</strong>
@@ -83,7 +92,7 @@ export default function Read() {
       <div className="rd-body" style={{ maxWidth: width }}>
         {Array.from({ length: info.pages }, (_, i) => <Page key={i} n={i + 1} session={info.session} />)}
       </div>
-      <p className="rd-foot">Licensed to {info.email}. For personal reading only. Copying or sharing is not permitted.</p>
+      <p className="rd-foot">Licensed to {info.email} · Order #{info.number}. For personal reading only. Copying or sharing is not permitted.</p>
     </div>
   );
 }

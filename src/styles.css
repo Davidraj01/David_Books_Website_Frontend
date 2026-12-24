@@ -223,3 +223,5 @@ body{background:radial-gradient(1100px 520px at 85% -8%,rgba(220,183,94,.07),tra
 @media(prefers-reduced-motion:reduce){.page-in,.hero-text>*,.hb,.hero-books::before,.dust{animation:none!important}.reveal{opacity:1;transform:none;transition:none}.b3d-in,.b3d-gloss{transition:none}}
 .policy .back{display:inline-block;margin-bottom:14px}.policy h1{margin-bottom:4px}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}.book .title{font-size:1.02rem}.book .sub{font-size:.82rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.book .buy{padding:7px 12px;font-size:.82rem}.meta{gap:4px}}
+.reader.away .rd-body,.reader.away .rd-bar,.reader.away .rd-foot{visibility:hidden}
+.rd-away{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#090e0c;color:var(--ink);border:0;font:inherit;text-align:center;padding:24px;cursor:pointer}.rd-away strong{font-family:var(--display);font-size:1.6rem;color:var(--gold)}.rd-away span{color:var(--muted)}
