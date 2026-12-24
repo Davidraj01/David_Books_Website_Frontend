@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { trackBuy } from '../api.js';
 import Book3D from './Book3D.jsx';
 import useReveal from './useReveal.js';
 
@@ -14,9 +13,7 @@ export default function BookCard({ book, index = 0 }) {
       <div className="meta">
         <Link to={`/books/${book.slug}`} className="title">{book.title}</Link>
         {book.subtitle && <p className="sub">{book.subtitle}</p>}
-        {book.amazonUrl
-          ? <a className="buy" href={book.amazonUrl} target="_blank" rel="noopener" onClick={() => trackBuy(book._id)}>Buy on Amazon →</a>
-          : <Link className="buy" to={`/books/${book.slug}`}>View book →</Link>}
+        <Link className="buy" to={`/books/${book.slug}`}>Buy now →</Link>
       </div>
     </article>
   );
