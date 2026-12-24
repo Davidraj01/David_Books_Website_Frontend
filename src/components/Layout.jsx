@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../api.js';
 
+const FLAKES = Array.from({ length: 28 }, (_, i) => ({ x: `${(i * 37) % 100}%`, s: `${4 + (i * 7) % 7}px`, t: `${9 + (i * 5) % 9}s`, d: `-${(i * 3) % 12}s`, dx: `${((i % 5) - 2) * 30}px` }));
+
 export default function Layout() {
   const [s, setS] = useState(null);
   const [pages, setPages] = useState([]);
@@ -9,6 +11,8 @@ export default function Layout() {
   useEffect(() => { api.get('/api/settings').then(setS).catch(() => {}); api.get('/api/pages').then(setPages).catch(() => {}); }, []);
   return (
     <div className="site">
+      <div className="snow" aria-hidden="true">{FLAKES.map((f, i) => <i key={i} style={{ '--x': f.x, '--s': f.s, '--t': f.t, '--d': f.d, '--dx': f.dx }} />)}</div>
+      <div className="fest-bar">🎄 Merry Christmas &amp; <b>Happy New Year 2027</b> ✨</div>
       <div className="topwrap"><header className="topbar wrap">
         <Link to="/" className="brand">{s?.siteName || 'Davidraj International Publications'}</Link>
         <nav>
@@ -16,7 +20,7 @@ export default function Layout() {
           <NavLink to="/about">About the Author</NavLink>
           <NavLink to="/my-orders">My orders</NavLink>
         </nav>
-      </header></div>
+      </header><div className="fest-lights" aria-hidden="true" /></div>
       <main key={pathname} className="page-in"><Outlet context={{ settings: s }} /></main>
       <footer className="wrap foot">
         <span>{s?.footerText || s?.siteName}</span>
