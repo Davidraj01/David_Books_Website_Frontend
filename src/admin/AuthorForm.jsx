@@ -47,7 +47,7 @@ export default function AuthorForm() {
           <label key={k} className="cap">{k}<input type="url" placeholder="https://" value={a.socials[k] || ''} onChange={(e) => set('socials', { ...a.socials, [k]: e.target.value })} /></label>
         ))}
       </fieldset>
-      <SeoFields value={a.seo} onChange={(v) => set('seo', v)} fallbackTitle={`About ${a.name}`} fallbackDesc={(a.bio || '').slice(0, 160)} url="/about" />
+      <SeoFields value={a.seo} onChange={(v) => set('seo', v)} fallbackTitle={`About ${a.name}`} fallbackDesc={(a.bio || '').slice(0, 160)} url="/about" fallbackImage={a.photo} body={a.bio} />
       <div className="bar"><button className="btn">Save</button>{msg && <span className="ok">{msg}</span>}</div>
     </form>
   );

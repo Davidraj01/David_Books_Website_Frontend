@@ -20,6 +20,7 @@ export default function AdminLayout() {
         <div className="a-brand">Admin panel</div>
         <NavLink to="/admin/orders">Orders{badge > 0 && <b className="dot">{badge}</b>}</NavLink>
         <NavLink to="/admin/books">Books</NavLink>
+        <NavLink to="/admin/posts">Blog posts</NavLink>
         <NavLink to="/admin/payments">Payments &amp; Store</NavLink>
         <NavLink to="/admin/pages">Pages (Terms…)</NavLink>
         <NavLink to="/admin/author">About Author</NavLink>

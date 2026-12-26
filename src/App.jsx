@@ -10,6 +10,10 @@ import Order from './pages/Order.jsx';
 import MyOrders from './pages/MyOrders.jsx';
 import Read from './pages/Read.jsx';
 import PolicyPage from './pages/PolicyPage.jsx';
+import Blog from './pages/Blog.jsx';
+import BlogPost from './pages/BlogPost.jsx';
+import Posts from './admin/Posts.jsx';
+import PostForm from './admin/PostForm.jsx';
 import Pages from './admin/Pages.jsx';
 import Orders from './admin/Orders.jsx';
 import Payments from './admin/Payments.jsx';
@@ -28,6 +32,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/books/:slug" element={<BookPage />} />
         <Route path="/checkout/:slug" element={<Checkout />} />
         <Route path="/order/:id" element={<Order />} />
@@ -41,6 +47,9 @@ export default function App() {
         <Route path="books" element={<Books />} />
         <Route path="books/new" element={<BookForm />} />
         <Route path="books/:id" element={<BookForm />} />
+        <Route path="posts" element={<Posts />} />
+        <Route path="posts/new" element={<PostForm />} />
+        <Route path="posts/:id" element={<PostForm />} />
         <Route path="orders" element={<Orders />} />
         <Route path="payments" element={<Payments />} />
         <Route path="pages" element={<Pages />} />

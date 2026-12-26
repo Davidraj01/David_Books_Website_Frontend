@@ -63,6 +63,7 @@ function StoreSettings() {
       <h2>Store settings</h2>
       {err && <p className="err">{err}</p>}
       <label className="check"><input type="checkbox" checked={s.storeOpen} onChange={(e) => set('storeOpen', e.target.checked)} /> Store is open (untick to pause all orders)</label>
+      <label className="check"><input type="checkbox" checked={!!s.paperbackOpen} onChange={(e) => set('paperbackOpen', e.target.checked)} /> Paperback orders are open (untick to show “Coming soon” and block paperback payments)</label>
       <div className="two">
         <label>Currency code<input value={s.currency} onChange={(e) => set('currency', e.target.value.toUpperCase())} /></label>
         <label>Currency symbol<input value={s.currencySymbol} onChange={(e) => set('currencySymbol', e.target.value)} /></label>

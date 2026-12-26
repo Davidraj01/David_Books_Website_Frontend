@@ -33,6 +33,7 @@ export default function Checkout() {
   }, [slug]);
   if (book === null) return <NotFound />;
   if (!book || !cfg) return <div className="wrap"><p className="muted">{err || 'Loading…'}</p></div>;
+  if (type === 'paperback' && !cfg.paperbackOpen) return <div className="wrap checkout"><Link to={`/books/${book.slug}`} className="back">← Back to the book</Link><h1>Paperback coming soon</h1><p>Paperback orders are not open yet. Please check back soon. The e-book is available now.</p><p><Link className="buy solid" to={`/checkout/${book.slug}?type=ebook`}>Buy e-book instead →</Link></p></div>;
   const price = type === 'ebook' ? book.ebookPrice : book.paperbackPrice;
   const methods = type === 'ebook' ? cfg.ebookMethods : cfg.paperbackMethods;
   const qty = type === 'paperback' ? Math.max(1, Math.min(20, Number(f.quantity) || 1)) : 1;

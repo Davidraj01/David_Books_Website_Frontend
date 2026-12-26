@@ -51,10 +51,11 @@ export default function BookPage() {
           {book.isbn && <p className="muted">ISBN: {book.isbn}</p>}
           <div className="buyrow">
             {store?.open && book.hasEbook && store.ebookMethods.length > 0 && <Link className="buy big solid" to={`/checkout/${book.slug}?type=ebook`}>Buy eBook · {money(store, book.ebookPrice)}</Link>}
-            {store?.open && book.hasPaperback && store.paperbackMethods.length > 0 && <Link className="buy big solid" to={`/checkout/${book.slug}?type=paperback`}>Buy Paperback · {money(store, book.paperbackPrice)}</Link>}
+            {store?.open && book.hasPaperback && store.paperbackOpen && store.paperbackMethods.length > 0 && <Link className="buy big solid" to={`/checkout/${book.slug}?type=paperback`}>Buy Paperback · {money(store, book.paperbackPrice)}</Link>}
+            {store && !store.paperbackOpen && <span className="buy big soon" aria-disabled="true">Paperback · Coming soon</span>}
             {book.amazonUrl && <a className="buy big" href={book.amazonUrl} target="_blank" rel="noopener" onClick={() => trackBuy(book._id)}>Buy on Amazon →</a>}
           </div>
-          {!book.amazonUrl && store && !(store.open && ((book.hasEbook && store.ebookMethods.length) || (book.hasPaperback && store.paperbackMethods.length))) && (
+          {!book.amazonUrl && store && !(store.open && ((book.hasEbook && store.ebookMethods.length) || (book.hasPaperback && store.paperbackOpen && store.paperbackMethods.length))) && (
             <p className="muted">To order this book, please contact us{store.supportPhone ? <> on <a href={`https://wa.me/${store.supportPhone.replace(/\D/g, '')}`} target="_blank" rel="noopener">{store.supportPhone}</a></> : ''}.</p>
           )}
           {store?.open && book.hasEbook && <p className="hint">The e-book opens in your browser after payment. It is read-only and cannot be downloaded. Paperbacks are sent by courier.</p>}

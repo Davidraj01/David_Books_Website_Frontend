@@ -78,7 +78,7 @@ export default function BookForm() {
         <label>URL slug<input value={b.slug} onChange={(e) => set('slug', e.target.value)} placeholder="auto from title" /></label>
         <p className="hint">Page address: /books/{slugPreview}. Tamil titles need an English slug typed here for a clean link.</p>
       </fieldset>
-      <SeoFields value={b.seo} onChange={(v) => set('seo', v)} fallbackTitle={`${b.title}${b.subtitle ? ' – ' + b.subtitle : ''}`} fallbackDesc={(b.description || b.subtitle || '').slice(0, 160)} url={`/books/${b.slug || '…'}`} />
+      <SeoFields value={b.seo} onChange={(v) => set('seo', v)} fallbackTitle={`${b.title}${b.subtitle ? ' – ' + b.subtitle : ''}`} fallbackDesc={(b.description || b.subtitle || '').slice(0, 160)} url={`/books/${b.slug || '…'}`} fallbackImage={b.cover} body={b.description} slug={b.slug || ''} />
       <div className="bar"><button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save book'}</button><button type="button" className="btn ghost" onClick={() => nav('/admin/books')}>Cancel</button></div>
     </form>
   );

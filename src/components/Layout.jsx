@@ -19,6 +19,7 @@ export default function Layout() {
         <Link to="/" className="brand">{s?.siteName || 'Davidraj International Publications'}</Link>
         <nav>
           <NavLink to="/" end>Books</NavLink>
+          <NavLink to="/blog">Blog</NavLink>
           <NavLink to="/about">About the Author</NavLink>
           <NavLink to="/my-orders">{me ? 'My library' : 'Login'}</NavLink>
         </nav>
