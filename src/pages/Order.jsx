@@ -5,6 +5,20 @@ import { api, asset, enablePush, money, pushEnabled, pushSupported, rememberOrde
 const PAY = { pending: 'Waiting for payment', awaiting_verification: 'Payment being checked', paid: 'Paid', cod_pending: 'Pay on delivery', failed: 'Payment failed' };
 const SHIP = { new: 'Order received', processing: 'Being packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
 
+function UpiQr({ info, total, number }) {
+  const [src, setSrc] = useState('');
+  const link = `upi://pay?${new URLSearchParams({ pa: info.upiId, pn: info.upiName || 'Payment', am: Number(total).toFixed(2), cu: 'INR', tn: `Order ${number || ''}`.trim() }).toString().replace(/\+/g, '%20')}`;
+  useEffect(() => { import('qrcode').then((Q) => Q.toDataURL(link, { width: 280, margin: 2 })).then(setSrc).catch(() => {}); }, [link]);
+  return (
+    <div className="upiqr">
+      {src && <img className="qr" src={src} alt={`UPI QR code for ${total} rupees`} />}
+      <p className="small muted">Scan with any UPI app. The amount ₹{Number(total).toLocaleString('en-IN')} is already filled in.</p>
+      <a className="btn ghost upi-open" href={link}>Pay with UPI app</a>
+      <p className="small muted">UPI ID: <b>{info.upiId}</b></p>
+    </div>
+  );
+}
+
 export default function Order() {
   const { id } = useParams();
   const [sp] = useSearchParams();
@@ -56,7 +70,8 @@ export default function Order() {
         <div className="card">
           <h2>How to pay {money(cfg, o.total)}</h2>
           {o.payInstructions.text && <p className="pre">{o.payInstructions.text}</p>}
-          {o.payInstructions.qrImage && <img className="qr" src={asset(o.payInstructions.qrImage)} alt="Payment QR code" />}
+          {o.payInstructions.upiId && <UpiQr info={o.payInstructions} total={o.total} number={o.number} />}
+          {!o.payInstructions.upiId && o.payInstructions.qrImage && <img className="qr" src={asset(o.payInstructions.qrImage)} alt="Payment QR code" />}
           {o.paymentStatus === 'pending' && (
             <form onSubmit={sendProof} className="form">
               <p className="hint">After paying, enter the transaction / UTR number shown in your payment app.</p>

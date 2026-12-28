@@ -7,7 +7,7 @@ const KINDS = {
   manual: { label: 'UPI / Bank transfer (manual)', help: 'The buyer pays you directly and sends the transaction number. You approve it in Orders.' },
   cod: { label: 'Cash on delivery', help: 'Paperback only. The courier collects the money.' },
 };
-const BLANK = { type: 'manual', name: '', enabled: true, forEbook: true, forPaperback: true, instructions: '', qrImage: '', keyId: '', keySecret: '', webhookSecret: '' };
+const BLANK = { type: 'manual', name: '', enabled: true, forEbook: true, forPaperback: true, instructions: '', qrImage: '', upiId: '', upiName: '', keyId: '', keySecret: '', webhookSecret: '' };
 
 function Editor({ m, onDone, onCancel }) {
   const [x, setX] = useState({ ...BLANK, ...m, keySecret: '', webhookSecret: '' });
@@ -39,7 +39,15 @@ function Editor({ m, onDone, onCancel }) {
         </>
       )}
       {x.type !== 'razorpay' && <label>{x.type === 'manual' ? 'Payment instructions (UPI ID, bank account, IFSC…)' : 'Note for the buyer'}<textarea rows={4} value={x.instructions} onChange={(e) => set('instructions', e.target.value)} /></label>}
-      {x.type === 'manual' && <ImageField label="UPI QR code (optional)" value={x.qrImage} onChange={(v) => set('qrImage', v)} hint="Upload a screenshot of your payment QR." />}
+      {x.type === 'manual' && (
+        <div className="card">
+          <b>Automatic UPI QR (recommended)</b>
+          <p className="hint">Type your UPI ID once. Every order then shows a fresh QR with the exact amount and order number filled in, plus a “Pay with UPI app” button on phones. If your UPI ID changes, change it here and nothing else.</p>
+          <label>UPI ID<input value={x.upiId || ''} onChange={(e) => set('upiId', e.target.value.trim())} placeholder="name@okicici" autoComplete="off" /></label>
+          <label>Name shown in the payment app<input value={x.upiName || ''} onChange={(e) => set('upiName', e.target.value)} placeholder="Davidraj International Publications" /></label>
+        </div>
+      )}
+      {x.type === 'manual' && <ImageField label="Fixed QR image (only used when no UPI ID is set above)" value={x.qrImage} onChange={(v) => set('qrImage', v)} hint="Upload a screenshot of your payment QR." />}
       <div className="two">
         {x.type !== 'cod' && <label className="check"><input type="checkbox" checked={x.forEbook} onChange={(e) => set('forEbook', e.target.checked)} /> Use for e-books</label>}
         <label className="check"><input type="checkbox" checked={x.forPaperback} onChange={(e) => set('forPaperback', e.target.checked)} /> Use for paperbacks</label>
