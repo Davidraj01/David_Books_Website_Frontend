@@ -74,8 +74,16 @@ export default function Order() {
           {!o.payInstructions.upiId && o.payInstructions.qrImage && <img className="qr" src={asset(o.payInstructions.qrImage)} alt="Payment QR code" />}
           {o.paymentStatus === 'pending' && (
             <form onSubmit={sendProof} className="form">
-              <p className="hint">After paying, enter the transaction / UTR number shown in your payment app.</p>
-              <label>Transaction / UTR number<input required minLength={4} value={ref} onChange={(e) => setRef(e.target.value)} /></label>
+              <div className="utr-help">
+                <h3>After you pay, tell us your payment number</h3>
+                <ol>
+                  <li>Pay {money(cfg, o.total)} using the QR code or UPI ID above.</li>
+                  <li>When the payment succeeds, your app shows a <b>12-digit number</b>. It is called <b>UTR</b>, <b>UPI Ref No</b> or <b>Transaction ID</b>.</li>
+                  <li>Type that number in the box below and press <b>I have paid</b>.</li>
+                </ol>
+                <p className="small muted"><b>Where to find it:</b> Google Pay: open the payment, look for “UPI transaction ID”. PhonePe: “UTR” on the payment details. Paytm: “UPI Ref No.” in the payment details. It is <u>not</u> your phone number or your order number.</p>
+              </div>
+              <label>Payment number (UTR / UPI Ref No, 12 digits)<input required inputMode="numeric" minLength={8} placeholder="e.g. 412345678901" value={ref} onChange={(e) => setRef(e.target.value.replace(/\s+/g, ''))} /></label>
               <button className="btn">I have paid</button>
             </form>
           )}
