@@ -83,6 +83,7 @@ function StoreSettings() {
       <div className="two">
         <label>Support phone / WhatsApp (shown to buyers)<input value={s.supportPhone} onChange={(e) => set('supportPhone', e.target.value)} /></label>
         <label>Support email<input type="email" value={s.supportEmail} onChange={(e) => set('supportEmail', e.target.value)} /></label>
+        <label>Email me about new orders and payments waiting for approval<input type="email" value={s.adminEmail || ''} onChange={(e) => set('adminEmail', e.target.value)} placeholder="empty = the support email above" /></label>
       </div>
       <label>Devices allowed per e-book purchase<input type="number" min="1" max="10" value={s.maxReaderDevices} onChange={(e) => set('maxReaderDevices', e.target.value)} style={{ maxWidth: 120 }} /></label>
       <p className="hint">Stops a bought e-book from being passed around. Each buyer's phone and laptop count as devices.</p>
