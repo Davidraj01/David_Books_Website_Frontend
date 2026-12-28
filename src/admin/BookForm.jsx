@@ -11,11 +11,11 @@ export default function BookForm() {
   const [b, setB] = useState(id ? null : EMPTY);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
   useEffect(() => { if (id) api.get(`/api/admin/books/${id}`).then((x) => setB({ ...EMPTY, ...x, seo: x.seo || {} })).catch((e) => setErr(e.message)); }, [id]);
   if (!b) return err ? <p className="err">{err}</p> : <p>Loading…</p>;
   const set = (k, v) => setB({ ...b, [k]: v });
 
-  const [pdfBusy, setPdfBusy] = useState(false);
   const uploadPdf = async (e) => {
     const file = e.target.files[0]; if (!file) return;
     setPdfBusy(true); setErr('');
