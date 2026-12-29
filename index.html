@@ -24,8 +24,8 @@
           b.className = 'kv-fab'; b.type = 'button'; b.setAttribute('aria-label', 'Chat with Kavira, our assistant');
           b.innerHTML = '<img src="' + BOT + 'assets/kavira-veyl.jpg" alt="" width="38" height="38" onerror="this.style.display=\'none\'"><span>Chat with Kavira</span>';
           b.onclick = function () {
-            if (window.innerWidth < 700) { window.open(BOT, '_blank', 'noopener'); return; }
-            window.open(BOT, 'kavira', 'popup=yes,noopener,width=440,height=720,left=' + Math.max(0, screen.width - 480) + ',top=60');
+            if (window.innerWidth < 700) { window.open(BOT + '?open=1', '_blank', 'noopener'); return; }
+            window.open(BOT + '?open=1', 'kavira', 'popup=yes,noopener,width=440,height=720,left=' + Math.max(0, screen.width - 480) + ',top=60');
           };
           document.body.appendChild(b);
         });
