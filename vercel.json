@@ -4,6 +4,7 @@
     { "source": "/robots.txt", "destination": "/api/page?kind=robots" },
     { "source": "/llms.txt", "destination": "/api/page?kind=llms" },
     { "source": "/llms-full.txt", "destination": "/api/page?kind=llms-full" },
+    { "source": "/", "destination": "/api/page?path=/" },
     { "source": "/:path*", "destination": "/api/page?path=/:path*" }
   ]
 }
