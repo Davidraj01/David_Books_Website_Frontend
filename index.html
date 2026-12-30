@@ -9,23 +9,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=DM+Sans:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Tamil:wght@500;600&display=swap" rel="stylesheet" />
     <style>
-      .kv-fab{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;background:#1f5fbf;color:#fff;font:600 14px/1 "DM Sans",system-ui,sans-serif;padding:6px 14px 6px 6px;border-radius:999px;box-shadow:0 6px 20px rgba(20,60,140,.35)}
-      .kv-fab:hover{background:#174c9b}.kv-fab img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#dbe7fb}
-      @media(max-width:480px){.kv-fab span{display:none}.kv-fab{padding:5px}}
+      .flora-fab{position:fixed;right:16px;bottom:16px;z-index:60;width:60px;height:60px;padding:0;border:0;cursor:pointer;border-radius:50%;overflow:hidden;background:#fcf3e1;box-shadow:0 6px 20px rgba(20,60,140,.35);transition:transform .15s ease}
+      .flora-fab:hover{transform:translateY(-2px)}
+      .flora-fab img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
     </style>
     <script>
-      // "Chat with Kavira" button. The chatbot page cannot be placed inside this page (it forbids framing),
-      // so the button opens it in a small window (a normal tab on phones).
+      // "Flora" chat icon. The chatbot page cannot be placed inside this page (it forbids framing),
+      // so the icon opens it in a small window (a normal tab on phones).
       (function () {
         var BOT = 'https://publishingchatbot.onrender.com/';
         if (/^\/(admin|read)(\/|$)/.test(location.pathname)) return;
         window.addEventListener('DOMContentLoaded', function () {
           var b = document.createElement('button');
-          b.className = 'kv-fab'; b.type = 'button'; b.setAttribute('aria-label', 'Chat with Kavira, our assistant');
-          b.innerHTML = '<img src="' + BOT + 'assets/kavira-veyl.jpg" alt="" width="38" height="38" onerror="this.style.display=\'none\'"><span>Chat with Kavira</span>';
+          b.className = 'flora-fab'; b.type = 'button'; b.setAttribute('aria-label', 'Chat with Flora, our assistant');
+          b.innerHTML = '<img src="' + BOT + 'assets/flora-veyl.jpg" alt="Flora" width="60" height="60">';
           b.onclick = function () {
             if (window.innerWidth < 700) { window.open(BOT + '?open=1', '_blank', 'noopener'); return; }
-            window.open(BOT + '?open=1', 'kavira', 'popup=yes,noopener,width=440,height=720,left=' + Math.max(0, screen.width - 480) + ',top=60');
+            window.open(BOT + '?open=1', 'flora', 'popup=yes,noopener,width=440,height=720,left=' + Math.max(0, screen.width - 480) + ',top=60');
           };
           document.body.appendChild(b);
         });
