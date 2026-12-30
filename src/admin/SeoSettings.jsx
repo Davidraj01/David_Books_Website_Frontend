@@ -13,7 +13,7 @@ export default function SeoSettings() {
   const [err, setErr] = useState('');
   const [msg, flash] = useSaved();
   const [tab, setTab] = useState('home');
-  useEffect(() => { api.get('/api/admin/settings').then((x) => setS({ ...x, homeSeo: x.homeSeo || {}, blogSeo: x.blogSeo || {}, social: x.social || {} })).catch((e) => setErr(e.message)); }, []);
+  useEffect(() => { api.get('/api/admin/settings').then((x) => setS({ ...x, homeSeo: x.homeSeo || {}, blogSeo: x.blogSeo || {}, social: x.social || {}, faqs: x.faqs || [] })).catch((e) => setErr(e.message)); }, []);
   if (!s) return err ? <p className="err">{err}</p> : <p>Loading…</p>;
   const set = (k, v) => setS({ ...s, [k]: v });
   const save = async (e) => {
@@ -27,7 +27,7 @@ export default function SeoSettings() {
       <div className="a-head"><h1>SEO &amp; site settings</h1><div className="bar-inline">{msg && <span className="ok">{msg}</span>}<button className="btn">Save all</button></div></div>
       {err && <p className="err">{err}</p>}
       <div className="tabs" role="tablist">
-        {[['home', 'Home page'], ['blog', 'Blog page'], ['defaults', 'Sitewide defaults'], ['social', 'Social & business'], ['tech', 'Tools & verification']].map(([k, l]) => <button type="button" role="tab" key={k} className={tab === k ? 'on' : ''} aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+        {[['home', 'Home page'], ['blog', 'Blog page'], ['defaults', 'Sitewide defaults'], ['social', 'Social & business'], ['faq', 'FAQ (for Google & AI)'], ['tech', 'Tools & verification']].map(([k, l]) => <button type="button" role="tab" key={k} className={tab === k ? 'on' : ''} aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
       {tab === 'home' && (
@@ -83,6 +83,21 @@ export default function SeoSettings() {
             <p className="hint">The phone and email come from <b>Payments &amp; Store</b>.</p>
           </fieldset>
         </>
+      )}
+
+      {tab === 'faq' && (
+        <fieldset className="card">
+          <legend>Frequently asked questions</legend>
+          <p className="hint">These appear on the <a href="/faq" target="_blank" rel="noopener">/faq</a> page and in the data that Google and AI assistants (ChatGPT, Perplexity, Gemini…) read. Short, factual answers work best. If you leave this empty, the site shows a default set built from your settings.</p>
+          {(s.faqs || []).map((f, i) => (
+            <div key={i} className="faq-edit">
+              <label>Question<input value={f.q} onChange={(e) => set('faqs', s.faqs.map((x, j) => (j === i ? { ...x, q: e.target.value } : x)))} /></label>
+              <label>Answer<textarea rows={3} value={f.a} onChange={(e) => set('faqs', s.faqs.map((x, j) => (j === i ? { ...x, a: e.target.value } : x)))} /></label>
+              <button type="button" className="pill danger" onClick={() => set('faqs', s.faqs.filter((_, j) => j !== i))}>Remove</button>
+            </div>
+          ))}
+          <button type="button" className="btn ghost" onClick={() => set('faqs', [...(s.faqs || []), { q: '', a: '' }])}>+ Add a question</button>
+        </fieldset>
       )}
 
       {tab === 'tech' && (

@@ -1,3 +1,9 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/page?kind=sitemap" },
+    { "source": "/robots.txt", "destination": "/api/page?kind=robots" },
+    { "source": "/llms.txt", "destination": "/api/page?kind=llms" },
+    { "source": "/llms-full.txt", "destination": "/api/page?kind=llms-full" },
+    { "source": "/:path*", "destination": "/api/page?path=/:path*" }
+  ]
 }

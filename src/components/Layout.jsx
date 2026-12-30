@@ -28,6 +28,7 @@ export default function Layout() {
       <footer className="wrap foot">
         <span>{s?.footerText || s?.siteName}</span>
         <nav className="foot-links" aria-label="Policies">
+          <Link to="/faq">FAQ</Link>
           {pages.map((p) => <Link key={p.slug} to={`/page/${p.slug}`}>{p.title}</Link>)}
           {s?.authorAmazonUrl && <a href={s.authorAmazonUrl} target="_blank" rel="noopener">Amazon author page</a>}
         </nav>
