@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, asset, enablePush, money, pushEnabled, pushSupported, rememberOrder, useTitle } from '../api.js';
+import ReadGuide from '../components/ReadGuide.jsx';
 
 const PAY = { pending: 'Waiting for payment', awaiting_verification: 'Payment being checked', paid: 'Paid', cod_pending: 'Pay on delivery', failed: 'Payment failed' };
 const SHIP = { new: 'Order received', processing: 'Being packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
@@ -65,6 +66,8 @@ export default function Order() {
           {o.readToken && <Link className="btn big" to={`/read/${o.readToken}`}>Read now →</Link>}
         </div>
       </div>
+
+      {paid && o.type === 'ebook' && <div className="card"><ReadGuide /></div>}
 
       {o.payInstructions && (
         <div className="card">

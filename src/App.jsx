@@ -9,6 +9,7 @@ import Checkout from './pages/Checkout.jsx';
 import Order from './pages/Order.jsx';
 import MyOrders from './pages/MyOrders.jsx';
 import Read from './pages/Read.jsx';
+import HowToRead from './pages/HowToRead.jsx';
 import PolicyPage from './pages/PolicyPage.jsx';
 import Faq from './pages/Faq.jsx';
 import Blog from './pages/Blog.jsx';
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/faq" element={<Faq />} />
+        <Route path="/how-to-read" element={<HowToRead />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route path="/books/:slug" element={<BookPage />} />

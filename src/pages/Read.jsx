@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { API_BASE, api, deviceId } from '../api.js';
+import ReadGuide from '../components/ReadGuide.jsx';
 
 const PREF_KEY = 'dip_reader';
 const DEFAULTS = { theme: 'light', zoom: 100, bright: 100 };
@@ -59,6 +60,7 @@ export default function Read() {
   const [err, setErr] = useState('');
   const [prefs, setPrefs] = useState(loadPrefs);
   const [panel, setPanel] = useState(false);
+  const [help, setHelp] = useState(false);
   const [cur, setCur] = useState(1);
   const [goto, setGoto] = useState('');
   const [ratio, setRatio] = useState(1.414);
@@ -221,9 +223,20 @@ export default function Read() {
         <strong className="rd-title">{info.title}</strong>
         <span className="rd-ctl">
           <span className="rd-count">{label} / {N}</span>
+          <button className="rd-aa" onClick={() => { setPanel(false); setHelp(true); }} aria-label="How to read, in English and Tamil">? Help</button>
           <button className={`rd-aa ${panel ? 'on' : ''}`} onClick={() => setPanel((p) => !p)} aria-label="Reading settings" aria-expanded={panel}>⚙ Settings</button>
         </span>
       </header>
+
+      {help && (
+        <>
+          <div className="rd-scrim" onClick={() => setHelp(false)} />
+          <div className="rd-help" role="dialog" aria-label="How to read">
+            <button className="rd-help-x" onClick={() => setHelp(false)} aria-label="Close">✕ Close</button>
+            <ReadGuide compact />
+          </div>
+        </>
+      )}
 
       {panel && (
         <>

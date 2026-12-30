@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, asset, getCustomer, myOrders, setCustomer, useTitle } from '../api.js';
+import ReadGuide from '../components/ReadGuide.jsx';
 
 const STATUS = { paid: 'Paid', pending: 'Payment pending', awaiting_verification: 'Waiting for approval', cod_pending: 'Pay on delivery', failed: 'Payment failed' };
 
@@ -76,6 +77,7 @@ export default function MyOrders() {
               </div>
             </>
           )}
+          {ebooks.length > 0 && <div className="card"><ReadGuide /></div>}
           {rest.length > 0 && (
             <div className="card">
               <h2>Orders</h2>
